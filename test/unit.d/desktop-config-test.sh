@@ -343,6 +343,16 @@ builtin_ids=$(toml "$noctalia_defaults" 't["theme"]["templates"]["builtin_ids"]'
   fail "Noctalia's gtk3/gtk4 templates are on (they switch the GTK theme and color-scheme)" "builtin_ids: $builtin_ids"
 pass "the session exports QT_QPA_PLATFORMTHEME=gtk3, and Noctalia's gtk templates drive the theme"
 
+# LocalSend is a Flutter app, and Flutter on the Flatpak runtimes' GLES1-less Mesa gets no OpenGL
+# context and shows a black window; the software renderer is the way around it. Source the file the
+# way uwsm does (sh, nothing inherited) rather than grep it, so an unset or conditional export fails.
+flutter_renderer=$(env -i PATH=/usr/bin:/bin sh -c '. "$1" && printf %s "$FLUTTER_LINUX_RENDERER"' sh \
+  "$D/usr/share/uwsm/env.d/10-fenoa")
+[[ $flutter_renderer == "software" ]] ||
+  fail "the uwsm session environment sets FLUTTER_LINUX_RENDERER=software (Flutter Flatpaks have no GL context)" \
+    "FLUTTER_LINUX_RENDERER=$flutter_renderer"
+pass "the session sets FLUTTER_LINUX_RENDERER=software for Flutter Flatpaks (LocalSend)"
+
 for app in com.brave.Browser com.bitwarden.desktop org.gnome.Loupe org.gnome.Evince org.libreoffice.LibreOffice \
            md.obsidian.Obsidian org.localsend.localsend_app com.obsproject.Studio; do
   grep -qF "[Flatpak Preinstall $app]" "$manifest" || fail "the Flatpak set includes $app"
