@@ -11,15 +11,6 @@ export MOZ_ENABLE_WAYLAND=1
 export ELECTRON_OZONE_PLATFORM_HINT=wayland
 export OZONE_PLATFORM=wayland
 
-# Flutter apps (LocalSend) are a black window in Flatpak with the runtimes' Mesa of November 2026,
-# which has no GLES1 EGL configs. GTK 3.24.52's GDK and Flutter's own eglChooseConfig both leave
-# EGL_RENDERABLE_TYPE unset, so it defaults to GLES1, nothing matches, and Flutter gets no OpenGL
-# context ("Failed to create OpenGL context: No available configurations for the given pixel
-# format"). The software renderer needs none and is plenty for these UIs. GTK fixed it upstream on
-# 2026-11-20 (gtk-3-24 commit 386e7cb0, after 3.24.52); drop this once the Flathub runtimes ship it.
-# Flatpak passes the variable into the sandbox, so it covers every Flutter Flatpak.
-export FLUTTER_LINUX_RENDERER=software
-
 export XCURSOR_SIZE=24
 export HYPRCURSOR_SIZE=24
 

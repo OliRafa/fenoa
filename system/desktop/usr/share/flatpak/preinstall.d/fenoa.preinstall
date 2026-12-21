@@ -47,9 +47,7 @@ Branch=stable
 IsRuntime=false
 
 # Send files to nearby devices. Needs TCP+UDP 53317, which the image opens in firewalld
-# (/usr/lib/firewalld/services/localsend.xml). It is a Flutter app and draws on the software renderer
-# (FLUTTER_LINUX_RENDERER in /usr/share/uwsm/env.d/10-fenoa): the Flatpak runtimes' Mesa has no GLES1
-# EGL configs, which Flutter's and GTK 3's OpenGL setup still ask for.
+# (/usr/lib/firewalld/services/localsend.xml).
 [Flatpak Preinstall org.localsend.localsend_app]
 Branch=stable
 IsRuntime=false
