@@ -11,6 +11,14 @@ export MOZ_ENABLE_WAYLAND=1
 export ELECTRON_OZONE_PLATFORM_HINT=wayland
 export OZONE_PLATFORM=wayland
 
+# Bitwarden's Flatpak launcher script picks X11 whenever both display servers are available, and
+# ignores the Ozone hint above (its comment blames an Electron 39 crash on Wayland with hardware
+# acceleration). Hyprland stretches an XWayland window at a scaled output, so Bitwarden is soft at the
+# Framework's 2x. DISPLAY_MODE is the launcher's own override and Flatpak passes it into the sandbox;
+# apps that do not know the variable ignore it. Drop it if the Wayland window crashes on this GPU, or
+# once Bitwarden defaults to Wayland itself (their PM-31080).
+export DISPLAY_MODE=WAYLAND
+
 # OpenSSH's agent, socket-activated by the ssh-agent.socket user unit the image enables. Nothing else in
 # the session starts one (gnome-keyring dropped its SSH agent, and gcr's is not installed), and the unit
 # does not export where its socket is.

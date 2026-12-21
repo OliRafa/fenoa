@@ -352,6 +352,14 @@ ssh_sock=$(env -i PATH=/usr/bin:/bin XDG_RUNTIME_DIR=/run/user/1000 sh -c '. "$1
 printf '%s\n' "$global_units" | grep -qE '^systemctl enable .*ssh-agent\.socket( |$)' ||
   fail "the desktop stage enables ssh-agent.socket for every user (the socket SSH_AUTH_SOCK points at)"
 pass "the session points SSH_AUTH_SOCK at ssh-agent.socket, which the desktop stage enables"
+# Bitwarden's Flatpak launcher chooses X11 unless DISPLAY_MODE says otherwise, and an XWayland window is
+# stretched (soft) at a scaled output. Flatpak passes the session's variable into the sandbox.
+display_mode=$(env -i PATH=/usr/bin:/bin sh -c '. "$1" && printf %s "$DISPLAY_MODE"' sh \
+  "$D/usr/share/uwsm/env.d/10-fenoa")
+[[ $display_mode == "WAYLAND" ]] ||
+  fail "the uwsm session environment sets DISPLAY_MODE=WAYLAND (Bitwarden's launcher defaults to XWayland, soft at 2x)" \
+    "DISPLAY_MODE=$display_mode"
+pass "the session sets DISPLAY_MODE=WAYLAND, so Bitwarden draws natively instead of through XWayland"
 
 for app in com.brave.Browser com.bitwarden.desktop org.gnome.Loupe org.gnome.Evince org.libreoffice.LibreOffice \
            md.obsidian.Obsidian org.localsend.localsend_app com.obsproject.Studio; do
