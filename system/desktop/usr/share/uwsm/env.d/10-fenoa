@@ -11,6 +11,11 @@ export MOZ_ENABLE_WAYLAND=1
 export ELECTRON_OZONE_PLATFORM_HINT=wayland
 export OZONE_PLATFORM=wayland
 
+# OpenSSH's agent, socket-activated by the ssh-agent.socket user unit the image enables. Nothing else in
+# the session starts one (gnome-keyring dropped its SSH agent, and gcr's is not installed), and the unit
+# does not export where its socket is.
+export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/ssh-agent.socket"
+
 export XCURSOR_SIZE=24
 export HYPRCURSOR_SIZE=24
 

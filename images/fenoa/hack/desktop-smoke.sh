@@ -172,7 +172,7 @@ case $policy in
 esac
 [[ -x /usr/libexec/fenoa-bitwarden-browsers ]] && ok "fenoa-bitwarden-browsers is executable" \
   || no "/usr/libexec/fenoa-bitwarden-browsers missing or not executable"
-for u in fenoa-bitwarden-browsers.service fenoa-bitwarden-browsers.path; do
+for u in fenoa-bitwarden-browsers.service fenoa-bitwarden-browsers.path ssh-agent.socket; do
   [[ "$(systemctl --global is-enabled "$u" 2>/dev/null)" == "enabled" ]] \
     && ok "$u is enabled for every user" || no "$u is not enabled globally"
 done

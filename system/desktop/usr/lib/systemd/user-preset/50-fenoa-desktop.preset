@@ -8,3 +8,6 @@ enable librepods.service
 # Bitwarden's browser integration for the Flatpak browsers (Containerfile D4)
 enable fenoa-bitwarden-browsers.service
 enable fenoa-bitwarden-browsers.path
+
+# OpenSSH's key agent, started on first use; SSH_AUTH_SOCK points at it (uwsm env.d/10-fenoa)
+enable ssh-agent.socket

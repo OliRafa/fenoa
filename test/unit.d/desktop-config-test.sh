@@ -342,6 +342,16 @@ builtin_ids=$(toml "$noctalia_defaults" 't["theme"]["templates"]["builtin_ids"]'
 [[ $builtin_ids == *gtk3* && $builtin_ids == *gtk4* ]] ||
   fail "Noctalia's gtk3/gtk4 templates are on (they switch the GTK theme and color-scheme)" "builtin_ids: $builtin_ids"
 pass "the session exports QT_QPA_PLATFORMTHEME=gtk3, and Noctalia's gtk templates drive the theme"
+# Nothing else in the session starts an SSH agent (gnome-keyring dropped its own and gcr's is not
+# installed), so the image enables OpenSSH's ssh-agent.socket and the session has to point at it:
+# the unit does not export its own socket path, and without SSH_AUTH_SOCK ssh and git find no agent.
+ssh_sock=$(env -i PATH=/usr/bin:/bin XDG_RUNTIME_DIR=/run/user/1000 sh -c '. "$1" && printf %s "$SSH_AUTH_SOCK"' sh \
+  "$D/usr/share/uwsm/env.d/10-fenoa")
+[[ $ssh_sock == "/run/user/1000/ssh-agent.socket" ]] ||
+  fail "the uwsm session environment points SSH_AUTH_SOCK at \$XDG_RUNTIME_DIR/ssh-agent.socket" "SSH_AUTH_SOCK=$ssh_sock"
+printf '%s\n' "$global_units" | grep -qE '^systemctl enable .*ssh-agent\.socket( |$)' ||
+  fail "the desktop stage enables ssh-agent.socket for every user (the socket SSH_AUTH_SOCK points at)"
+pass "the session points SSH_AUTH_SOCK at ssh-agent.socket, which the desktop stage enables"
 
 for app in com.brave.Browser com.bitwarden.desktop org.gnome.Loupe org.gnome.Evince org.libreoffice.LibreOffice \
            md.obsidian.Obsidian org.localsend.localsend_app com.obsproject.Studio; do
