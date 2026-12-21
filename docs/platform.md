@@ -1,6 +1,6 @@
 # x86_64 platform notes
 
-What Fenoa does specifically for x86_64 PCs, and why. The hardware enablement (kernel, linux-firmware, CPU microcode, Mesa, fwupd) comes from Fedora's `quay.io/fedora-ostree-desktops/base-atomic` image; this page covers what Fenoa adds or changes on top. Fenoa for Apple Silicon is built from the [`asahi` branch](https://github.com/OliRafa/fenoa/tree/asahi); both publish to the same multi-arch `ghcr.io/olirafa/fenoa:44`.
+What Fenoa does specifically for x86_64 PCs, and why. The hardware enablement (kernel, linux-firmware, CPU microcode, Mesa, fwupd) comes from Fedora's `quay.io/fedora-ostree-desktops/base-atomic` image; this page covers what Fenoa adds or changes on top.
 
 ## Hardware
 

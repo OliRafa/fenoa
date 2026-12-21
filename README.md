@@ -6,7 +6,7 @@ Fenoa is a [bootc](https://bootc-dev.github.io/bootc/) image built on Fedora's a
 
 | Image | What it is |
 |---|---|
-| `ghcr.io/olirafa/fenoa:44` | Hyprland + Noctalia. A multi-arch name: on a PC it resolves to `fenoa:44-amd64`, built from this branch; on an Apple Silicon Mac to `fenoa:44-arm64`, built from the [`asahi` branch](https://github.com/OliRafa/fenoa/tree/asahi) |
+| `ghcr.io/olirafa/fenoa:44` | Hyprland + Noctalia. x86_64 PCs |
 
 It is rebuilt weekly and on every change, smoke-tested, and cosign-signed (keyless, through GitHub's OIDC):
 
@@ -92,4 +92,4 @@ The image smoke tests and a real `bootc install to-disk` run in CI on an x86_64 
 
 ## Credits
 
-Fenoa's platform layer — the bootc plumbing, the first-boot and provisioning helpers and much of the system tuning — comes from omarchy-atomic, a Fedora Asahi atomic fork of [Omarchy](https://omarchy.org), by way of Fenoa for Apple Silicon. Thanks to the [Fedora Atomic Desktops](https://fedoraproject.org/atomic-desktops/) and [Asahi Linux](https://asahilinux.org) projects, [Universal Blue](https://universal-blue.org) for the prebuilt Homebrew image, and the [Noctalia](https://noctalia.dev) team.
+Fenoa's platform layer — the bootc plumbing, the first-boot and provisioning helpers and much of the system tuning — comes from omarchy-atomic, a Fedora atomic fork of [Omarchy](https://omarchy.org). Thanks to the [Fedora Atomic Desktops](https://fedoraproject.org/atomic-desktops/) project, [Universal Blue](https://universal-blue.org) for the prebuilt Homebrew image, and the [Noctalia](https://noctalia.dev) team.

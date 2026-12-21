@@ -173,7 +173,7 @@ case $1 in
   passwd)
     echo 'root:x:0:0:root:/root:/bin/bash'
     echo 'bin:x:1:1:bin:/bin:/sbin/nologin'
-    [[ ${DYNAMIC_USER:-0} == 1 ]] && echo 'speakersafetyd:x:62454:62454:Dynamic User:/:/usr/sbin/nologin'
+    [[ ${DYNAMIC_USER:-0} == 1 ]] && echo 'dynuser:x:62454:62454:Dynamic User:/:/usr/sbin/nologin'
     [[ ${HUMAN_USER:-0} == 1 ]] && echo 'rafael:x:1000:1000:Rafael:/var/home/rafael:/bin/bash'
     [[ ${SECOND_USER:-0} == 1 ]] && echo 'later:x:1001:1001::/var/home/later:/bin/bash'
     ;;
@@ -269,8 +269,7 @@ grep -q "applying .* as rafael" "$test_tmp/out.log" ||
   fail "the lowest uid in range is chosen" "$(cat "$test_tmp/out.log")"
 pass "the lowest uid in range is chosen"
 
-# A DynamicUser= account is not a human. speakersafetyd (Apple Silicon speaker protection) lands at
-# uid 62454, which systemd allocates from 61184-65519 and nss-systemd surfaces in getent.
+# A DynamicUser= account is not a human. A DynamicUser= service lands at uid 62454, which systemd allocates from 61184-65519 and nss-systemd surfaces in getent.
 reset; unpack
 DYNAMIC_USER=1 run_helper || fail "run alongside a DynamicUser account succeeds" "$(cat "$test_tmp/out.log")"
 grep -q "no primary user yet" "$test_tmp/out.log" ||

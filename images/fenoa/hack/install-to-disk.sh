@@ -29,7 +29,7 @@ echo "== bootc install to-disk: $IMAGE =="
 
 # Inspect by loopback mount (no libguestfs: its qemu appliance needs KVM, which a runner may lack).
 # Find the ESP and the root partition by GPT type, not by number: on x86_64 bootc puts a 1 MiB
-# BIOS-BOOT partition first (ESP p2, root p3), on aarch64 it does not (p1, p2). sfdisk reads the
+# BIOS-BOOT partition first (ESP p2, root p3). sfdisk reads the
 # table straight from the image file, so nothing waits on udev.
 # part_number TYPE-GUID: the number of the partition of that type.
 part_number() {

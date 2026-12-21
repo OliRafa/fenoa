@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build a Fenoa bootc image for x86_64. Run on an x86_64 host or CI runner: the build always targets
 # linux/amd64, so elsewhere it runs under emulation (slow, and rpm fails under qemu-user on 16K-page
-# hosts such as Apple Silicon). Apple Silicon's image is built from the asahi branch.
+# hosts).
 #
 #   ./images/build.sh platform    # -> fenoa-platform:$FEDORA (the platform stage only; local/CI)
 #   ./images/build.sh fenoa       # -> fenoa:$FEDORA (platform + desktop)

@@ -7,13 +7,12 @@
 #             system tuning. No desktop. Built and smoke-tested in CI (`--target platform`), never
 #             published on its own.
 #   desktop   FROM platform: Hyprland + Noctalia shell + noctalia-greeter (greetd). This is the
-#             published `fenoa` image (fenoa:44-amd64, in the multi-arch fenoa:44).
+#             published `fenoa` image (fenoa:44).
 #
 # Two helper stages only supply files: `brew` (Universal Blue's prebuilt Homebrew tree, for platform)
 # and `librepods` (builds the AirPods plugin's daemon, for desktop).
 #
-# Apple Silicon is the asahi branch's stream, built on Fedora Asahi Remix; this file targets x86_64
-# only (see images/build.sh):
+# This file targets x86_64 only (see images/build.sh):
 #   ./images/build.sh platform     # -> fenoa-platform:44 (local only)
 #   ./images/build.sh fenoa        # -> fenoa:44
 
@@ -22,8 +21,7 @@ ARG FEDORA=44
 
 # Homebrew comes from Universal Blue's brew image — the same one Bluefin and Bazzite consume. It is
 # a `FROM scratch` context image holding only /system_files: a prebuilt, zstd-compressed Homebrew
-# tree at /usr/share/homebrew.tar.zst plus the units and shell hooks that manage it. Built for both
-# amd64 and arm64; the build pulls the one for its own architecture.
+# tree at /usr/share/homebrew.tar.zst plus the units and shell hooks that manage it.
 #
 # Taking the prebuilt tree rather than running Homebrew's installer at first boot is the point:
 # every brew failure seen on this platform was a first-boot network failure, and one was invisible
@@ -305,9 +303,8 @@ RUN printf 'uninitialized\n' >/etc/machine-id \
 FROM platform AS desktop
 
 # D1) Repositories.
-#     - lionheartp/Hyprland COPR: the Hyprland stack with the 0.55+ Lua config this image uses
-#       (built for x86_64 and aarch64). priority=10 makes it win over Fedora for the Hyprland
-#       packages. It also carries GTK/Pango/Cairo builds and -git builds of Noctalia, the greeter and
+#     - lionheartp/Hyprland COPR: the Hyprland stack with the 0.55+ Lua config this image uses.
+#       priority=10 makes it win over Fedora for the Hyprland packages. It also carries GTK/Pango/Cairo builds and -git builds of Noctalia, the greeter and
 #       Quickshell: excluded, so GTK stays Fedora's and noctalia/noctalia-greeter can only come from
 #       Fedora/Terra (dnf would otherwise satisfy `noctalia-greeter` with the COPR's
 #       noctalia-greeter-git).

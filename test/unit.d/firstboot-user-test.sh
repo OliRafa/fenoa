@@ -74,7 +74,7 @@ case $1 in
   passwd)
     echo 'root:x:0:0:root:/root:/bin/bash'
     echo 'bin:x:1:1:bin:/bin:/sbin/nologin'
-    [[ ${DYNAMIC_USER:-0} == 1 ]] && echo 'speakersafetyd:x:62454:62454:Dynamic User:/:/usr/sbin/nologin'
+    [[ ${DYNAMIC_USER:-0} == 1 ]] && echo 'dynuser:x:62454:62454:Dynamic User:/:/usr/sbin/nologin'
     [[ ${HUMAN_USER:-0} == 1 ]] && echo 'someone:x:1000:1000::/var/home/someone:/bin/bash'
     ;;
   group) [[ $2 == wheel ]] ;;
@@ -166,8 +166,8 @@ pass "run with an existing user creates nothing"
 [[ -f $marker ]] || fail "run with an existing user still marks done"
 pass "run with an existing user still marks done"
 
-# 3) A systemd DynamicUser= account must not read as a human user. speakersafetyd (Apple Silicon
-#    speaker protection, where this was found) runs with DynamicUser= at uid 62454; systemd
+# 3) A systemd DynamicUser= account must not read as a human user. A service with
+#    DynamicUser= (where this was found) runs at uid 62454; systemd
 #    allocates that range (61184-65519) and nss-systemd shows it in getent. A uid>=1000 &&
 #    uid<65534 test counts it as a human account, so the helper skipped on a machine with NO human
 #    user and the greeter greeted with nothing to log in as. login.defs UID_MAX (60000 on Fedora) is

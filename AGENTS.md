@@ -2,14 +2,11 @@
 
 Fenoa (Fedora Noctalia Atomic) is a bootc image for x86_64 PCs: Fedora atomic (base-atomic) + systemd-boot + composefs, with a Hyprland + Noctalia desktop and noctalia-greeter on greetd.
 
-This is `main`, the x86_64 stream. The `asahi` branch is the Apple Silicon stream (Fedora Asahi Remix, the fairydust kernel variant, the `deploy/` installer); both publish into the multi-arch `ghcr.io/olirafa/fenoa:44` (`images/publish-index.sh`). A change to the desktop or to provisioning usually belongs on both branches.
-
 ## Layout
 
 - `images/fenoa/Containerfile` - two stages: `platform` (Fedora + bootc plumbing, no desktop) and the final desktop stage, plus helper stages that only supply files (`brew`, and `librepods`, which builds the AirPods plugin's daemon)
 - `images/boottest/` - boot smoke overlay for a PC or a UEFI VM (never published)
 - `images/fenoa/hack/` - container smoke tests and the install-to-disk check CI runs against built images
-- `images/publish-index.sh` - assembles the multi-arch `fenoa:44` index from each stream's arch tag
 - `packages/platform.packages`, `packages/desktop.packages` - the dnf package sets, one per stage
 - `system/platform/`, `system/desktop/` - file overlays copied to `/` by the matching stage
 - `test/` - `test/all` runs everything that needs no image build; unit tests live in `test/unit.d/*-test.sh`
@@ -46,7 +43,7 @@ Run from the repo root before calling work done:
 ./test/all
 ```
 
-That covers shell syntax and `test/unit.d`. The image tests need a built image and run in `.github/workflows/image-e2e.yml` on an x86_64 runner; locally (x86_64, ~20 GB free; `build.sh` always targets linux/amd64, and rpm fails under emulation on 16K-page hosts such as Apple Silicon):
+That covers shell syntax and `test/unit.d`. The image tests need a built image and run in `.github/workflows/image-e2e.yml` on an x86_64 runner; locally (x86_64, ~20 GB free; `build.sh` always targets linux/amd64, and rpm fails under emulation on 16K-page hosts):
 
 ```bash
 ./images/build.sh fenoa
