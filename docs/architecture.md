@@ -7,14 +7,12 @@ How the Fenoa image is put together, and where each kind of file lives.
 ```
 quay.io/fedora-ostree-desktops/base-atomic:44   kernel, linux-firmware, microcode, Mesa, fwupd, dracut (x86_64)
   └─ images/fenoa/Containerfile  (stage: platform)          bootc plumbing for x86_64 PCs — never published
-       └─ images/fenoa/Containerfile  (stage: desktop)      Hyprland + Noctalia + greeter  →  ghcr.io/olirafa/fenoa:44-amd64 (in the fenoa:44 index)
+       └─ images/fenoa/Containerfile  (stage: desktop)      Hyprland + Noctalia + greeter  →  ghcr.io/olirafa/fenoa:44
 ghcr.io/ublue-os/brew           → prebuilt Homebrew tree copied in by the platform stage
 images/fenoa/Containerfile (stage: librepods) → the AirPods plugin's daemon, built from a pinned commit of
                                   github.com/harveywuk/librepods and copied in by the desktop stage
 github.com/akitaonrails/ai-usagebar releases → the AI Usage plugin's CLI, signature-checked, copied in by the desktop stage
 ```
-
-`fenoa:44` is a multi-arch index: this branch publishes `fenoa:44-amd64`, the `asahi` branch (Fedora Asahi Remix, Apple Silicon) publishes `fenoa:44-arm64`, and each stream's publish points `fenoa:44` and `latest` at the newest image of both (`images/publish-index.sh`).
 
 The split follows one rule: the **platform** stage holds everything a non-graphical Fedora bootc install needs (boot, firmware, drivers, system services, provisioning); the **desktop** stage holds everything that exists for the Hyprland/Noctalia session. `./images/build.sh platform` builds the platform stage on its own, and CI smoke-tests it before building the desktop on top.
 

@@ -2,8 +2,7 @@ name: Image e2e
 
 # Builds the image from source, runs the container smoke tests, and validates a real
 # `bootc install to-disk` (composefs-native + systemd-boot — the shipping bootloader) by
-# loopback-mounting the installed disk. x86_64 runner: main is the x86_64 stream (the asahi branch
-# builds Apple Silicon on an arm64 runner).
+# loopback-mounting the installed disk. x86_64 runner.
 #
 # Not covered here: the physical boot and first-boot service execution. That's the
 # images/boottest/ harness, on a PC or in a UEFI VM.
@@ -26,18 +25,18 @@ on:
     - cron: '0 6 * * 1'   # weekly: base-image, kernel and security updates; publish.yml follows on success
   workflow_dispatch:
 
-# A newer push supersedes the run in progress, except on a stream branch (main, asahi): there the run
-# ends in a publish, which must not be cut off halfway, so a newer run waits for it instead.
+# A newer push supersedes the run in progress, except on main: there the run ends in a publish, which
+# must not be cut off halfway, so a newer run waits for it instead.
 concurrency:
   group: image-e2e-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/asahi' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    # packages: write is for the last step only, which hands the tested image to publish.yml from a
-    # stream branch; on a pull request that step does not run.
+    # packages: write is for the last step only, which hands the tested image to publish.yml from
+    # main; on a pull request that step does not run.
     permissions:
       contents: read
       packages: write
@@ -98,7 +97,7 @@ jobs:
         run: sudo podman build -t fenoa:44-boottest --build-arg BASE=fenoa:44 -f images/boottest/Containerfile .
 
       # Hand the image every step above tested to publish.yml as the immutable fenoa:44-<sha>, so
-      # what gets published is these exact bytes, not a second build. Stream branch only, like the
+      # what gets published is these exact bytes, not a second build. main only, like the
       # publish job.
       - name: Push the tested image for publishing
         id: handoff
@@ -109,27 +108,10 @@ jobs:
           sudo podman push --digestfile "$RUNNER_TEMP/fenoa.digest" fenoa:44 "docker://$repo:44-${GITHUB_SHA::12}"
           echo "digest=$(cat "$RUNNER_TEMP/fenoa.digest")" >> "$GITHUB_OUTPUT"
 
-  # The asahi branch's weekly run. GitHub runs schedules only on the default branch, so this one
-  # starts it there; that run publishes the Apple Silicon image like a push does.
-  asahi-weekly:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - name: Dispatch Image e2e on the asahi branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run image-e2e.yml --repo "$GITHUB_REPOSITORY" --ref asahi
-
-  # Publish what e2e just tested, from a stream branch (main: x86_64, asahi: Apple Silicon) and never
-  # for a pull request. GitHub runs scheduled and workflow_run workflows only from the default branch,
-  # so the asahi branch could not chain a separate publish workflow; calling it here works on both.
+  # Publish what e2e just tested, from main and never for a pull request.
   publish:
     needs: e2e
-    if: >-
-      github.event_name != 'pull_request' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/asahi')
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/publish.yml
     with:
       digest: ${{ needs.e2e.outputs.digest }}

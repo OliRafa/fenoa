@@ -2,19 +2,14 @@ name: Publish images (GHCR)
 
 # Release the fenoa image that "Image e2e" just tested: e2e pushes it as the immutable
 # fenoa:44-<sha> once install-to-disk, first boot and every smoke test have passed, and calls this
-# with its digest, for a push to a stream branch, its weekly run or a manual run of it (never a pull
-# request). This tags that digest as this stream's arch tag, cosign-signs it (keyless, via GitHub
-# OIDC) and rebuilds the multi-arch index, so what machines pull is byte for byte what e2e tested,
-# with no second build. main is the x86_64 stream (the asahi branch publishes Apple Silicon's).
+# with its digest, for a push to main, its weekly run or a manual run (never a pull request). This
+# tags that digest as fenoa:44 and :latest and cosign-signs it (keyless, via GitHub OIDC), so what
+# machines pull is byte for byte what e2e tested, with no second build.
 #
-# fenoa is one multi-arch name: each stream publishes its own architecture's image under an arch tag
-# and then points fenoa:44 and :latest at an index of the newest image of each (images/publish-index.sh),
-# so bootc on any machine pulls fenoa:44 and gets its own.
+#   ghcr.io/<owner>/fenoa:44         the image (Hyprland + Noctalia, x86_64); machines follow this tag
+#   ghcr.io/<owner>/fenoa:latest     the same image
 #
-#   ghcr.io/<owner>/fenoa:44             index of :44-amd64 and :44-arm64
-#   ghcr.io/<owner>/fenoa:44-amd64       this stream's image (Hyprland + Noctalia, x86_64)
-#
-# Also :44-<shortsha> (immutable, this stream's image) and :latest (the index). The platform stage is
+# fenoa:44-<sha> (the same image, immutable) is pushed by e2e before this runs. The platform stage is
 # built as part of fenoa and never pushed on its own.
 on:
   workflow_call:
@@ -31,7 +26,7 @@ permissions:
 
 jobs:
   publish:
-    # Only this branch's stream publishes from it.
+    # Only main publishes.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -51,9 +46,9 @@ jobs:
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | skopeo login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      # Same repository, so the copy moves no layers: it writes the tested manifest under the arch
-      # tag, and --preserve-digests fails it rather than let the digest change.
-      - name: Tag the tested image as this stream's arch tag
+      # Same repository, so the copy moves no layers: it writes the tested manifest under the tags
+      # machines follow, and --preserve-digests fails it rather than let the digest change.
+      - name: Tag the tested image as fenoa:44 and :latest
         id: push
         run: |
           set -euo pipefail
@@ -61,7 +56,8 @@ jobs:
           [[ $DIGEST == sha256:* ]] || { echo "Image e2e handed over no digest: '$DIGEST'"; exit 1; }
           arch="$(skopeo inspect --format '{{.Architecture}}' "docker://$repo@$DIGEST")"
           [[ $arch == "$ARCH" ]] || { echo "$repo@$DIGEST is $arch, not $ARCH"; exit 1; }
-          skopeo copy --preserve-digests "docker://$repo@$DIGEST" "docker://$repo:$FEDORA-$ARCH"
+          skopeo copy --preserve-digests "docker://$repo@$DIGEST" "docker://$repo:$FEDORA"
+          skopeo copy --preserve-digests "docker://$repo@$DIGEST" "docker://$repo:latest"
           echo "fenoa_ref=$repo@$DIGEST" >> "$GITHUB_OUTPUT"
 
       - name: Install cosign
@@ -80,55 +76,5 @@ jobs:
           {
             echo "### Published + signed"
             echo ""
-            echo "- \`${{ steps.push.outputs.fenoa_ref }}\` (\`$FEDORA-$ARCH\`, \`$FEDORA-${GITHUB_SHA::12}\`)"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  # Point fenoa:44 and :latest at the newest image of each architecture. Both streams' runs queue on
-  # one group, so two indexes are never assembled at once; a run still pending when a newer one
-  # queues is cancelled, which loses nothing, since the newer run reads the same tags after it.
-  index:
-    needs: publish
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    concurrency:
-      group: publish-fenoa-index
-      cancel-in-progress: false
-    env:
-      FEDORA: "44"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Install podman and skopeo
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends podman skopeo
-
-      - name: Log in to GHCR
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
-
-      - name: Assemble the multi-arch index
-        id: index
-        run: |
-          repo="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/fenoa"
-          ./images/publish-index.sh "$repo" "$FEDORA" index.digest
-          echo "ref=$repo@$(cat index.digest)" >> "$GITHUB_OUTPUT"
-
-      - name: Install cosign
-        uses: sigstore/cosign-installer@v3
-
-      - name: Sign the index (keyless)
-        env:
-          COSIGN_YES: "true"
-        run: |
-          cosign login ghcr.io -u "${{ github.actor }}" -p "${{ secrets.GITHUB_TOKEN }}"
-          cosign sign "${{ steps.index.outputs.ref }}"
-
-      - name: Summary
-        run: |
-          {
-            echo "### Index"
-            echo ""
-            echo "- \`${{ steps.index.outputs.ref }}\` (\`$FEDORA\`, \`latest\`)"
+            echo "- \`${{ steps.push.outputs.fenoa_ref }}\` (\`$FEDORA\`, \`latest\`, \`$FEDORA-${GITHUB_SHA::12}\`)"
           } >> "$GITHUB_STEP_SUMMARY"
