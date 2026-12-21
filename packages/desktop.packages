@@ -51,8 +51,6 @@ gvfs-mtp
 gvfs-nfs
 gvfs-smb
 ffmpegthumbnailer
-mpv
-mpv-mpris                   # MPRIS bridge so Noctalia's media controls see mpv
 gstreamer1-plugins-good
 qt6-qtimageformats
 glycin-loaders

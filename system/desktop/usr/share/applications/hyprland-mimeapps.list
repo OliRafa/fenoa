@@ -1,5 +1,5 @@
 # Default applications for the Hyprland session (XDG_CURRENT_DESKTOP=Hyprland). The user's
-# ~/.config/mimeapps.list overrides any of these. Brave, Loupe and Evince are Flatpaks from
+# ~/.config/mimeapps.list overrides any of these. Brave, Loupe, Evince and mpv are Flatpaks from
 # /usr/share/flatpak/preinstall.d/fenoa.preinstall.
 [Default Applications]
 x-scheme-handler/http=com.brave.Browser.desktop
@@ -17,11 +17,11 @@ image/heic=org.gnome.Loupe.desktop
 image/jxl=org.gnome.Loupe.desktop
 image/tiff=org.gnome.Loupe.desktop
 image/bmp=org.gnome.Loupe.desktop
-video/mp4=mpv.desktop
-video/x-matroska=mpv.desktop
-video/webm=mpv.desktop
-video/quicktime=mpv.desktop
-audio/mpeg=mpv.desktop
-audio/flac=mpv.desktop
-audio/ogg=mpv.desktop
+video/mp4=io.mpv.Mpv.desktop
+video/x-matroska=io.mpv.Mpv.desktop
+video/webm=io.mpv.Mpv.desktop
+video/quicktime=io.mpv.Mpv.desktop
+audio/mpeg=io.mpv.Mpv.desktop
+audio/flac=io.mpv.Mpv.desktop
+audio/ogg=io.mpv.Mpv.desktop
 inode/directory=org.gnome.Nautilus.desktop

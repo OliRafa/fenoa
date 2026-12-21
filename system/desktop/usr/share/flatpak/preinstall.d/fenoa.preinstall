@@ -36,6 +36,14 @@ IsRuntime=false
 Branch=stable
 IsRuntime=false
 
+# Video and audio player. A Flatpak rather than the host's mpv because the runtime's codecs-extra
+# extension carries H.264, HEVC and the rest that Fedora's ffmpeg-free and Mesa leave out, and its
+# bundled mpv-mpris script owns org.mpris.MediaPlayer2.mpv.* on the session bus, which is all
+# Noctalia's media controls need.
+[Flatpak Preinstall io.mpv.Mpv]
+Branch=stable
+IsRuntime=false
+
 # Office suite.
 [Flatpak Preinstall org.libreoffice.LibreOffice]
 Branch=stable

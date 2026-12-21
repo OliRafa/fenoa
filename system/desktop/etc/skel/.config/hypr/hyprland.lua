@@ -9,7 +9,7 @@ require("fenoa")
 -- Your settings. Examples:
 -- hl.monitor({ output = "DP-1", mode = "3440x1440@60", position = "auto-right", scale = 1 })
 -- hl.config({ input = { kb_layout = "us,br", kb_options = "grp:alt_shift_toggle" } })
--- hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("uwsm-app -- mpv --player-operation-mode=pseudo-gui"))
+-- hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("uwsm-app -- flatpak run io.mpv.Mpv --player-operation-mode=pseudo-gui"))
 
 -- Colours from the Noctalia palette. Noctalia's hyprland template renders ~/.config/hypr/noctalia.lua
 -- and looks for require("noctalia") in this file before adding its own (unguarded) include; this

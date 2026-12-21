@@ -362,14 +362,14 @@ display_mode=$(env -i PATH=/usr/bin:/bin sh -c '. "$1" && printf %s "$DISPLAY_MO
 pass "the session sets DISPLAY_MODE=WAYLAND, so Bitwarden draws natively instead of through XWayland"
 
 for app in com.brave.Browser com.bitwarden.desktop org.gnome.Loupe org.gnome.Evince org.libreoffice.LibreOffice \
-           md.obsidian.Obsidian org.localsend.localsend_app com.obsproject.Studio; do
+           md.obsidian.Obsidian org.localsend.localsend_app com.obsproject.Studio io.mpv.Mpv; do
   grep -qF "[Flatpak Preinstall $app]" "$manifest" || fail "the Flatpak set includes $app"
 done
-pass "the Flatpak set: Brave, Bitwarden, Loupe, Evince, LibreOffice, Obsidian, LocalSend, OBS Studio"
+pass "the Flatpak set: Brave, Bitwarden, Loupe, Evince, mpv, LibreOffice, Obsidian, LocalSend, OBS Studio"
 
 while read -r app; do
   case $app in
-    com.brave.Browser|org.gnome.Loupe|org.gnome.Evince)
+    com.brave.Browser|org.gnome.Loupe|org.gnome.Evince|io.mpv.Mpv)
       grep -qF "[Flatpak Preinstall $app]" "$manifest" || fail "the default app $app is in the Flatpak preinstall set"
       ;;
   esac

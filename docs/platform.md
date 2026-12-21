@@ -6,7 +6,7 @@ What Fenoa does specifically for x86_64 PCs, and why. The hardware enablement (k
 
 - **UEFI only.** systemd-boot is an EFI bootloader; a machine booting in legacy BIOS (CSM) mode cannot boot Fenoa.
 - **Secure Boot off.** The image ships `systemd-boot-unsigned`, which no firmware key trusts, so the firmware refuses it while Secure Boot is on. Turn Secure Boot off in the firmware setup before installing. (A `bootc switch` from Fedora Atomic keeps that system's signed shim and GRUB, see below, and boots with Secure Boot on.)
-- **Graphics: AMD and Intel.** Mesa's radeonsi/iris and the RADV/ANV Vulkan drivers; VA-API video decoding through Mesa (AMD) and `libva-intel-media-driver` (Intel). Fedora's Mesa leaves out H.264 and HEVC, so host apps such as mpv decode those in software; Flatpak apps such as the browser bring their own codecs. NVIDIA's proprietary driver is not in the image.
+- **Graphics: AMD and Intel.** Mesa's radeonsi/iris and the RADV/ANV Vulkan drivers; VA-API video decoding through Mesa (AMD) and `libva-intel-media-driver` (Intel). Fedora's Mesa leaves out H.264 and HEVC, so host apps decode those in software; the Flatpak apps (the browser, mpv) bring their own codecs. NVIDIA's proprietary driver is not in the image.
 - **Firmware updates** come from LVFS through `fwupd` (`fwupdmgr refresh && fwupdmgr update`).
 
 ## Installing
